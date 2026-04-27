@@ -475,7 +475,25 @@
     font-style: italic;
   }
 
-  /* Settings drawer */
+  
+      /* ── Drop zone hover → pool panel highlight ── */
+      @keyframes pool-panel-pulse {
+        0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgba(26,119,202,.12); }
+        50%       { box-shadow: 0 0 0 3px var(--accent), 0 0 22px rgba(26,119,202,.28); }
+      }
+      .env-pool-panel { transition: background .2s ease, box-shadow .2s ease; }
+      .env-pool-panel.pool-highlight {
+        background: var(--accent-light);
+        animation: pool-panel-pulse 1.4s ease-in-out infinite;
+      }
+      .env-pool-panel.pool-highlight .pool-header { background: var(--accent-light); }
+      .env-pool-panel.pool-highlight .pool-title { color: var(--accent); }
+      .env-pool-panel.pool-highlight .pool-env-card {
+        border-color: rgba(26,119,202,.4);
+        box-shadow: 0 0 0 1px rgba(26,119,202,.15);
+      }
+
+      /* Settings drawer */
   .drawer-overlay {
     position: fixed;
     inset: 0;
@@ -699,7 +717,7 @@
       </div>
 
       <!-- Environment pool panel -->
-      <div class="env-pool-panel">
+      <div class="env-pool-panel" id="env-pool-panel">
         <div class="pool-header">
           <div class="pool-title">Environments</div>
           <div class="pool-subtitle">Drag into a phase column, or click <i class="fas fa-plus" style="font-size:10px"></i> on a column.</div>
@@ -872,7 +890,16 @@ function buildColumn(p) {
     </div>
   `;
 
-  // Column drag events (reorder phases)
+
+  // Drop zone hover → highlight environments panel
+  const dropZoneEl = col.querySelector('.env-drop-zone');
+  const poolPanel = document.getElementById('env-pool-panel');
+  if (dropZoneEl && poolPanel) {
+    dropZoneEl.addEventListener('mouseenter', () => poolPanel.classList.add('pool-highlight'));
+    dropZoneEl.addEventListener('mouseleave', () => poolPanel.classList.remove('pool-highlight'));
+  }
+
+    // Column drag events (reorder phases)
   col.addEventListener('dragstart', e => {
     if (e.target.classList.contains('col-drag-handle') || e.target.closest('.col-drag-handle')) {
       dragColId = p.id;
